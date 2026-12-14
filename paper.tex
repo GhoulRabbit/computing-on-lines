@@ -1,0 +1,684 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[hmargin=25mm,vmargin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,fontspec,unicode-math}
+\usepackage{microtype}
+\usepackage[hidelinks,unicode]{hyperref}
+\setmainfont{Times New Roman}
+\setmathfont{texgyretermes-math.otf}
+\setlength{\parskip}{6bp}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\AtBeginDocument{\fontsize{12bp}{19bp}\selectfont}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Ca}{2^\omega}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\dimh}{\dim_{\mathrm H}}
+\newcommand{\res}{\mathbin{\upharpoonright}}
+\newcommand{\lex}{\mathord{<}_{\mathrm{lex}}}
+\newcommand{\bit}{\{0,1\}}
+\newcommand{\Rec}{\mathcal R}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\Cyl}[1]{[#1]}
+\newcommand{\Supp}{\operatorname{spt}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\hypersetup{pdftitle={Computing a set from points on a line},pdfauthor={Zirun Nie}}
+\newcommand{\ed}{\operatorname{dim}_{\mathrm{eff}}}
+\newcommand{\Kor}{K^A}
+\newcommand{\angl}{\operatorname{dir}}
+\newcommand{\Prj}{\operatorname{pr}}
+\newcommand{\UU}{\mathcal U}
+\begin{document}
+\begin{center}
+{\fontsize{19bp}{23bp}\selectfont\bfseries Computing a set from points on a line\par}
+\vspace{5pt}{\large Zirun Nie\par}
+Qiuzhen College, Tsinghua University\par
+14 December 2026 \quad Version 1.0
+\end{center}
+
+\noindent\textbf{Abstract.}
+At every Martin-Löf random slope $a$, the sets computable on a segment by a finite list of machines, with failure set of Hausdorff dimension less than one, are precisely the sets computable from $a$. If failure is allowed on a null set, a single machine can read an arbitrary set in every direction by a suitable choice of intercept. We prove a pointwise recovery theorem. If the failure dimension is smaller than the effective dimension of the pair of line parameters and smaller than one, a noncomputable output forces uniform recovery of the line on a subsegment. The geometric input is a radial projection bound at an individually specified center. We obtain the exponent of Csörnyei and Stull with the effective dimension of that center in place of the dimension of a family of centers. Liang Yu's question allowing a different machine at each point remains open.
+
+\section{Two orders of quantification}
+
+A line can carry information in its intercept. If the slope $a$ is computable, choose a real $b$ coding a set $C$. At every point $(x,y)$ of the line, one recovers $b$ by subtraction. When the slope itself computes $C$, another construction works. Take $b=a^2$. The point then supplies a quadratic equation for $a$. A choice of root recovers the slope, and hence $C$. What happens when the slope is an arbitrary real, unknown to the machine?
+
+Write $L_z(x)=ax+b$ for $z=(a,b)$. Liang Yu's Problem~4.1 in the Tianyuan collection \cite{yu} asks whether, with $C=\varnothing'$, one has
+\[
+ \forall a\in\R\ \exists b\in\R\ \forall x\in\R\ \exists e
+ \qquad \Phi_e^{\,x\oplus L_z(x)}=C .
+\]
+Here $\varnothing'$ is the halting set. A union of the corresponding full lines would be a Kakeya set in the upper Turing cone of $\varnothing'$. The index $e$ may depend on the point, even along a single line.
+
+Let $P$ be a finite list of oracle machines. For an interval $I$ put
+\[
+ F_P(z,I;C)=\{x\in I:\ \Phi_e^{\,x\oplus L_z(x)}\ne C
+                       \text{ for every }e\in P\}.
+\]
+A missing bit counts as failure. We identify a subset of $\N$ with its characteristic sequence in Cantor space $\Ca$. At each point the list succeeds if \emph{some} member computes the entire set. No procedure for choosing that member is required. For the oracle in this definition we use binary expansions, taking the terminating expansion at dyadic rationals, and code the integer part separately. A name of a point gives dyadic grid approximations of mesh $2^{-j}$ with error at most $2^{-j}$ in the maximum norm, for $j\ge1$. Uniform recovery will mean a single procedure valid for every such name. At a fixed point the degree is the usual one, since a fixed dyadic coordinate can be given as finite advice.
+
+\begin{theorem}\label{th:spectrum}
+At each Martin-Löf random $a\in\R$, the following are equivalent for \emph{every} $C\in\Ca$.
+\begin{enumerate}
+\item $C\le_T a$.
+\item For some $b$, some finite $P$ and some nondegenerate interval $I$,
+\[
+                        \dimh F_P((a,b),I;C)<1 .
+\]
+\item On some segment of slope $a$, one procedure computes $C$ at every point, uniformly in its name.
+\end{enumerate}
+If $C$ is noncomputable, every $b$ witnessing the second condition satisfies $b\le_T a$.
+\end{theorem}
+
+A real is Martin-Löf random if it avoids the intersection of every uniformly computably enumerable sequence of open sets of lengths at most $2^{-j}$, indexed by $j\ge1$. Almost every real has this property. For the easy implication take $b=a$ and $0\le x\le1$. Division by $1+x$ recovers $a$, which we may take to be nondyadic. For the hard implication we first work in parameter space. We give the empty set dimension zero.
+
+
+The obstruction comes from the information in the pair $z=(a,b)$. Write
+\[
+             \ed z=\liminf_{n\to\infty}\frac{K(z_n)}{n},
+\]
+where $z_n$ records the integer parts and the first $n$ binary digits of each coordinate, and $K$ denotes prefix-free Kolmogorov complexity in bits. This number ranges from zero to two for points in the plane. Let $\Rec$ consist of parameters recoverable by a single procedure on every name of every point of some nondegenerate segment of their line.
+
+\begin{theorem}[Recovery]\label{th:main}
+If $C$ is noncomputable and $P$ is finite, then either $z$ is uniformly recoverable on a subsegment of $I$, or
+\[
+               \dimh F_P(z,I;C)\ \ge\ \min\{1,\ed z\}.
+\]
+Here and below intervals in a recovery statement have positive length.
+\end{theorem}
+
+Let $\EE_s(C)$ be the set of $z$ for which some $I,P$ give failure dimension at most $s$, and put $\EE_s=\bigcup_{C\ \mathrm{noncomputable}}\EE_s(C)$. For $0\le s<1$ we obtain
+\[
+  \EE_s\setminus\Rec\ \subseteq\ \{z:\ed z\le s\},
+  \qquad
+  \dimh(\EE_s\setminus\Rec)\le s .
+\]
+The second inequality follows by counting short descriptions. For each $v>s$ the set on the right is covered infinitely often by at most $2^{vn+1}$ squares of side $2^{-n}$ at level $n$. The bound is sharp even for a fixed target, as we show in Section~\ref{sec:sharp}.
+
+\begin{corollary}\label{cor:all}
+For each noncomputable $C$, for almost every $a$, simultaneously for every $b$, every finite $P$ and every nondegenerate interval $I$,
+\[
+                       \dimh F_P((a,b),I;C)=1.
+\]
+\end{corollary}
+
+Indeed, almost every slope is Martin-Löf random and fails to compute a fixed noncomputable set, by the measure argument in Section~\ref{sec:cross}. Thus on any such line computing $C$ pointwise, for each $k$ the points requiring indices larger than $k$ have dimension one on every subinterval. The intersection of these decreasing failure sets need not inherit their dimension. This is the remaining quantifier in Yu's problem.
+
+\begin{theorem}\label{th:ae}
+There is a single oracle machine $\Psi$ with the following property. For every $a\in\R$ and every $C\in\Ca$ one can choose $b$ so that
+\[
+             \Psi^{\,x\oplus(ax+b)}=C
+\]
+outside a null meager $F_\sigma$ set of $x$. The construction can include every rational $x$ among the successful points.
+\end{theorem}
+
+Fix a noncomputable $C$. On the line just constructed, for almost every choice of slope, $\Psi$ succeeds on a conull comeager set, yet its failures have dimension one in every interval. Adding finitely many other machines preserves both conclusions.
+
+\subsection{An individual center of projection}
+
+For $z\in\R^2$ let $\pi_z y$ be the unoriented direction of the line through $z$ and $y$, defined off $z$. Taking unit vectors instead gives the same dimension. We call a compact set effectively compact relative to an oracle $B$ if its finite covers by open rational boxes can be enumerated with that oracle. In particular, no procedure for finding points in the set is assumed.
+
+\begin{theorem}[A prescribed center]\label{th:pin}
+Let $Y\subset\R^2$ be effectively compact relative to $B$ and let $\alpha=\ed^B z>0$. If there is a $B$-computable affine line through $z$, denote it by $L$, and otherwise put $L=\varnothing$. With $d=\dimh(Y\setminus L)$ one has
+\[
+                 \dimh\pi_z(Y\setminus\{z\})
+                   \ \ge\ \min\{d,(\alpha+d)/2,1\}.
+\]
+\end{theorem}
+
+A line is computable when it has a computable equation with a nonzero normal. Two different such lines through $z$ would make $z$ computable, so $L$ is unique. The deletion matters even for a random coordinate on a rational line, since that entire line projects to one direction.
+
+The two-set theorem of Csörnyei and Stull \cite[Theorem 1.3]{cs} gives this exponent for the supremum over a set of centers, with its Hausdorff dimension in place of $\alpha$. It strengthens the estimates of Orponen, Shmerkin and Wang \cite{osw}. A bound on the dimension of the exceptional centers would still allow any named center to be exceptional. In our application that center is the very line whose information we want to recover.
+
+We prove recovery first, assuming Theorem~\ref{th:pin}. The idea is to keep all lines along which a computation has yet to contradict itself. A line in this compact family may give no answers at all. If it crosses the true line, however, its silence forces a missed computation there. The projection theorem turns even one sufficiently complex silent line into a large set of missed computations.
+
+Sections~\ref{sec:closed}--\ref{sec:inc} prove Theorem~\ref{th:pin}. The issue is to choose an oracle describing a measure on $Y$ without losing the complexity of the prescribed center. We then show that two well-separated concentrations of directions at the same scale would give a short description of the center. This permits the incidence argument of Csörnyei and Stull to start at that center. Section~\ref{sec:random} proves Theorem~\ref{th:spectrum} by inverting a bounded-precision computation.
+
+For the positive construction we use a different feature of projections. Kátay \cite{katay} found compact families of lines whose unions meet each line in a null set after the line itself is omitted. Bell, Fleissner-Kates and Keleti \cite{bfk} established higher-dimensional versions. In Section~\ref{sec:ae} we build a computable family with an arbitrary infinite binary label in each direction.
+
+
+
+\section{Recognizing a line at its crossings}\label{sec:cross}
+
+\subsection{Partial computations along a line}
+
+At a pair $(x,y)$ with both coordinates nondyadic, each finite computation is witnessed on an open rectangle about the pair. For a machine $e$ and a binary word $w$, let $U_e(w)$ be the union of the interiors of all binary rectangles on which the first $|w|$ bits are output as $w$ by finite computations. These open sets are uniformly computably enumerable, abbreviated c.e. Incompatible words give disjoint open sets. At nondyadic pairs the open-set description is exact. Throughout the dimension argument we may discard countably many abscissae of any line of nonzero slope.
+
+A finite list reduces locally to one machine. Suppose its failure set has dimension at most $s<1$ on an open interval. If a member gives a wrong bit at a nondyadic pair there, restrict to a smaller open interval on which that bit is wrong at every nondyadic pair and remove the member. Continue until no such error occurs. The list cannot become empty, since an interval minus a countable set has dimension one. On the final interval, compute each bit by running the remaining machines together and taking the first answer for that bit. This gives one machine whose failure set still has dimension at most $s$. Restrict once more to a closed subinterval $I$ with rational endpoints and positive length.
+
+Fix this machine, suppress its index, and set
+\[
+ R(z,w)=\{x\in I:(x,L_z(x))\notin U(w)\}.
+\]
+By construction $\dimh R(z,C\res n)\le s$ for all $n$ on the true line. No incompatible output appears there. In fact, a nonempty relatively open part with such an output would meet the set where the correct initial segment is given.
+
+The crossing of the lines with parameters $z=(a,b)$ and $z'=(a',b')$ has abscissa
+\[
+                        T_z(z')=\frac{b'-b}{a-a'}.
+\]
+On a bounded interval of abscissae, this is a bi-Lipschitz coordinate for the directions $\pi_z z'$ in the parameter plane, since the chord direction has slope $-T_z(z')$.
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Suppose the failure dimension is $s<\min\{1,\ed z\}$. If $z$ belongs to a computable line $v a+w b=c$, solve this equation together with $xa+b=y$. On a subinterval avoiding the possible zero of $v-wx$ this recovers both parameters uniformly. This case includes horizontal lines in the point plane.
+
+Otherwise apply the reduction above and choose a rational $u$ with $s<u<\min\{1,\ed z\}$. Work in a bounded closed rational box containing $z$. Keep those parameters $z'$ with the following properties.
+\begin{enumerate}
+\item No two incompatible words are ever output at points of the line $L_{z'}$ over $I$, in the sense of the open sets $U(w)$.
+\item Some binary name of $z'$ satisfies $K(z'_n)\ge un-c$ at every $n$.
+\end{enumerate}
+Here $c$ is a fixed integer large enough to keep $z$. The resulting set $H$ is effectively compact. A violation of the first condition has a witness at two rational abscissae by openness. The second condition is obtained by deleting cylinders whenever a short description appears, then taking the continuous image of the surviving compact class of names. We justify these operations and the complexity bound for either expansion in Section~\ref{sec:closed}.
+
+We claim that $z$ is the only member of $H$ whose line can pass through a point of the true line over $\operatorname{int} I$. Otherwise take a closed rational box $D$ about another such parameter, small enough that every line in $D$ crosses the true line over $\operatorname{int} I$. Put $X=D\cap H$. This is a nonempty effectively compact set.
+
+For a finite word $w$ let $V(w)$ be the c.e. open set of parameters on whose line the word occurs somewhere over $I$. There must be an $n$ such that
+\[
+                         Y=X\setminus V(C\res n)\ne\varnothing .
+\]
+Indeed, if every true prefix occurred on every line of $X$, at each length we could search for any word with $X\subset V(w)$. Effective compactness detects the inclusion. Nonemptiness and the first condition force the answer to be correct, computing $C$.
+
+Fix this $n$. The finite word $C\res n$ may now be hard-coded, so $Y$ is effectively compact. Every member has effective dimension at least $u$. Consequently $\dimh Y\ge u$ by Lemma~\ref{lm:compact}. Theorem~\ref{th:pin} at $z$ now gives
+\[
+            u\le\dimh T_z(Y)
+              \le \dimh R(z,C\res n)\le s .
+\]
+The middle inequality follows because an output at a crossing belongs to both lines. This contradiction proves the claim.
+
+Given a name of $(x,y)$ on the true line with $x\in\operatorname{int} I$, intersect $H$ with the equation $a'x+b'=y$. The result is effectively compact relative to the name and consists of $z$ alone. Searching for arbitrarily small boxes covering this singleton computes $z$ on any closed subinterval of $\operatorname{int} I$.
+\end{proof}
+
+\subsection{The size of the recoverable family}
+
+There are only countably many recovery procedures and rational intervals. For a fixed procedure and $[m-h,m+h]$ with $h>0$, two distinct lines it recovers cannot meet on that interval. Write $p=b+ma$ for height at $m$. Then
+\[
+                         h|a-a'|\le |p-p'|.
+\]
+Thus $\Rec$ is covered by countably many Lipschitz graphs in linear coordinates, extending the slope as a function of height by the Lipschitz extension formula if necessary.
+
+For every noncomputable $C$ and $s<1$,
+\[
+                     \HH^1(\EE_s(C))=0 .
+\]
+To see this, first note that $z\in\EE_s(C)$ implies $C\le_T z$. A positive-measure set of $x$ satisfies $C\le_T x\oplus z$, since the pair computes $x$ and $L_z(x)$ at each fixed $x$. Here a fixed dyadic value can be supplied as finite advice. One machine works on a set of positive measure, hence on a set of relative measure greater than $1/2$ in some rational interval. With oracle $z$, at each length search for a word whose computations cover more than half that interval in measure. This computes $C$ by the majority argument of \cite{dlm}. Taking the oracle empty also shows that the reals computing a fixed noncomputable set form a null set.
+
+On a recovery graph, the height at the rational midpoint computes $z$. The heights in question thus lie in this last null set, whose Lipschitz image has zero length. The part outside $\Rec$ has dimension at most $s$ by Theorem~\ref{th:main}.
+
+\section{Choosing a measure without losing the center}\label{sec:closed}
+
+We prove Theorem~\ref{th:pin} relative to an arbitrary background oracle $B$, suppressed throughout. The notation $K^A$ then allows both $A$ and $B$. We begin with two elementary facts about complexity and compactness. Details are included because a measure on an effectively compact set may require an additional oracle, and the choice of that oracle affects the dimension of the center.
+
+\subsection{Compact classes and short descriptions}
+
+Use binary coordinate strings with the integer parts drawn from a finite range on bounded boxes. Either expansion at a dyadic coordinate gives the same complexity up to a constant, since neighboring level-$n$ cells can be specified with bounded extra advice. A computable Lipschitz map on a fixed compact box increases prefix complexity by at most $O(\log n)$ at precision $n$. Indeed, the image of the input cell lies in a computably located ball of radius $O(2^{-n})$, leaving only boundedly many possible output cells. The same holds locally with fixed bounds. In particular, effective dimension is invariant under computable changes of coordinates that are locally bi-Lipschitz with computable inverse.
+
+A closed set in a fixed compact box is effectively compact exactly when its relative complement is c.e. open. For the reverse implication, combine a proposed finite cover with the complement and search for a finite cover of the ambient box. For the forward implication, enumerate closed rational boxes excluded from the set by a finite open cover. These arguments also apply to sequence space using cylinders. Computable continuous images of effectively compact sets are effectively compact by pulling back covers. In particular one can freely use all binary names of a compact set and pass back to points.
+
+\begin{lemma}\label{lm:compact}
+For every nonempty effectively compact $Y$ in a Euclidean space,
+\[
+                     \dimh Y=\sup_{y\in Y}\ed y.
+\]
+\end{lemma}
+\begin{proof}
+The lower bound for the supremum follows by counting, as after Theorem~\ref{th:main}. Conversely, for a rational $v>\dimh Y$ and each $j\ge1$, search for a finite cover by rational open balls of radii $r_i<2^{-j}$ with $\sum_i r_i^v<1$. Such covers exist, and a search using boxes inside the balls recognizes them. Set $n_i=\lfloor-\log_2 r_i\rfloor$. The lengths $\ceil{v n_i}+O_v(1)$ obey Kraft's inequality. Given $j$ we can compute a prefix code of these lengths. A cell containing a point of the $i$th ball at precision $n_i$ is one of boundedly many choices. Thus every $y\in Y$ has descriptions of $y_{n_i}$ of length at most $v n_i+O(\log(j+1))$ for arbitrarily large $j$, with $n_i\ge j$. Let $v$ decrease to $\dimh Y$.
+\end{proof}
+
+This is the effective compact case of the connection between Hausdorff and algorithmic dimension used in \cite{ll,cs}. The next fact is a dimension version of the complexity preserving basis principle discussed by P.~Lutz \cite{pl}. We give a direct argument at the precision needed here.
+
+\begin{lemma}\label{lm:basis}
+If $\mathcal P$ is a nonempty effectively closed class in Cantor space and $0<p<\ed z$ is rational, some $A\in\mathcal P$ satisfies $\ed^A z\ge p$.
+\end{lemma}
+\begin{proof}
+Fix the integer parts and work with the tree of simultaneous digits of the two coordinates, with four successors per node. For $j\ge1$ the class
+\[
+       W_j=\{x:\ \forall A\in\mathcal P\ \exists n\
+                                  K^A(x_n)<pn-j\}
+\]
+is uniformly c.e. open. A finite cover of $\mathcal P$ by successful oracle computations witnesses membership on a cylinder of $x$. Fix any one $A_*\in\mathcal P$. The cylinders of the short descriptions for $A_*$ cover $W_j$ at total cost at most $2^{-j}$ if a cylinder of depth $n$ costs $2^{-pn}$. We have no access to this cover in the construction.
+
+To turn this bound into descriptions, give a depth-$n$ cylinder capacity $2^{-\lfloor pn\rfloor}$. When a cylinder of $W_j$ appears, add mass inside it until each of its paths goes through a full cylinder. Never exceed capacity or withdraw mass. More explicitly, partition the new cylinder at a common depth beyond all previous subdivisions. At each resulting leaf add the minimum remaining capacity along the path from the root through that leaf, distributed uniformly below it. Earlier mass is uniform below those leaves. The rule respects all deeper capacities since $p\le2$. It uses only rational arithmetic.
+
+The total mass at every finite stage is at most $2^{1-j}$ by applying the possibly noneffective cover above to its support. At depth $n$ we can therefore enumerate all cylinders ever filled, at most $2^{1-j+\lfloor pn\rfloor}$ of them. Every path of $W_j$ has a prefix on some such list. If $z$ belonged to every $W_j$, the indices on these lists would give
+\[
+                    K(z_n)\le pn+O(\log(n+1))
+\]
+at unbounded $n$, since a nonempty list requires $j\le pn+1$. This contradicts $\ed z>p$. A witness to $z\notin W_j$ gives the desired oracle.
+\end{proof}
+
+\subsection{Two separated parts of the target}
+
+Assume $d>0$ in Theorem~\ref{th:pin}. Fix rationals $0<p<\alpha$ and $0<q<q'<d$. We can pass to an effectively compact part of $Y$ of dimension greater than $q'$ at positive distance from $z$ and from $L$ when present. Indeed, countably many closed rational boxes away from the deleted set suffice, and we fix just one. In this part keep the names with $K(y_n)\ge q'n-c$ at all $n$. By Lemma~\ref{lm:compact} some integer $c$ leaves a nonempty effectively compact set $Y_0$ of points. Every nonempty intersection of $Y_0$ with a closed rational box has dimension at least $q'$ by that same lemma.
+
+There are two points of $Y_0$ making different directions from $z$. Otherwise $Y_0$ would be contained in a single line through $z$, and that line would be computable. To see this, fix a positive rational lower bound on the diameter of $Y_0$. Search for open strips of arbitrarily small width, with rational unit normals and offsets, containing $Y_0$. Two points at the stated separation bound the angular error by a constant times the width. Fixing the sign of the normal in a local chart also bounds the offset error, giving a computable equation. This contradicts the deletion of $L$.
+
+Choose two small closed rational boxes about such points so the resulting sets $Y_1,Y_2$ have disjoint compact sets of directions from $z$. By Frostman's lemma \cite[Theorem 8.8]{mat} there are probabilities $\mu_i$ on $Y_i$ satisfying
+\begin{equation}\label{eq:frost}
+                          \mu_i(B(v,r))\le D r^q .
+\end{equation}
+We can choose them computable relative to a common oracle $A$ satisfying $\ed^A z\ge p$, allowing a larger constant $D$. Here are the details of that choice.
+
+On the tree of binary names require nonnegative cylinder weights with root mass one, equal to the sum of the child weights and bounded at depth $n$ by $D_0 2^{-qn}$. Require weight zero on cylinders excluded from the names of $Y_i$. For some integer $D_0$ the requirements are consistent by lifting Frostman probabilities to names using terminating expansions at dyadic coordinates. They define a nonempty effectively closed class of pairs of weight tables, coding all entries by binary expansions in $[0,1]$. Violations of the equalities and inequalities are open and detectable, and the excluded cylinders can be enumerated. Apply Lemma~\ref{lm:basis} to this class. Its weights give \eqref{eq:frost} since a ball meets boundedly many comparable grid cells. In particular, relative to $A$ one can detect when an open rational strip has mass greater than a rational bound, by counting finite unions of cylinders mapped inside the strip.
+
+\section{How much of the direction can the center predict?}\label{sec:angle}
+
+Continue with the oracle and measures chosen in Section~\ref{sec:closed}. Put $\mu=(\mu_1+\mu_2)/2$. Use a fixed computable choice of axes for which both small boxes give bounded slopes from $z$, shrinking the boxes in the preceding construction if necessary. Write $\theta(y)$ for the slope of the line joining $z$ and $y$, and $\omega$ for the image of $\mu$ under $\theta$. The two separated parts give
+\[
+                          \omega(\{v\})\le1/2
+                   \quad\text{for every }v.
+\]
+
+The proof of Csörnyei and Stull starts with a direction of positive effective dimension relative to a center selected from a set. Here the center has been fixed in advance. The next argument uses the arrangement of heavy tubes in the spirit of Shmerkin \cite[Appendix B]{sh}. We count the descriptions that would be needed to specify the intersection of two such tubes.
+
+\begin{lemma}\label{lm:angle}
+On a set of positive $\mu$-measure one has $\ed^{A,z}\theta(y)>0$.
+\end{lemma}
+\begin{proof}
+Fix a rational $0<\beta<\min\{p,q,1\}/40$. Put $r=2^{-n}$. Call $v$ heavy at level $n$ if
+\[
+                    \omega([v-r,v+r])>2^{-\beta n}.
+\]
+At every sufficiently large $n$ all heavy $v$ lie within $2^{-n/5}$ of one another.
+
+To prove this assertion, enumerate relative to $A$ the open strips
+\[
+               |y_2-m y_1-b|<H r
+\]
+of mass greater than $2^{-\beta n}$, using grid values of $m,b$ of mesh $r$ in a fixed bounded range. Use an integer $H$ large enough that for every heavy $v$ the strip obtained by rounding the line of slope $v$ through $z$ contains the portion of the support with $|\theta-v|\le r$. The enumeration does not use $z$. Keep a strip if its parameter pair is at distance greater than $r^{1/2}$ in the maximum norm from every previously kept pair.
+
+There are at most $2^{1+\beta n}$ kept strips for large $n$. Indeed, two of them meeting at a support point must differ in slope by at least $c r^{1/2}$ for a fixed $c>0$, since the intercept difference there is bounded by a constant times the slope difference plus $2Hr$. Their intersection on the support has diameter $O(r^{1/2})$, hence mass $O(r^{q/2})$. For $M$ kept strips and the sum $S$ of their masses, Cauchy--Schwarz applied to the sum of the indicators gives
+\[
+             M^2 2^{-2\beta n}\le S^2
+                  \le S+O(M^2 r^{q/2})\le S+\tfrac12 S^2
+\]
+for large $n$. This proves the count.
+
+If two heavy directions differed by more than $r^{1/5}$, their rounded strips would have kept representatives with parameter errors $O(r^{1/2})$. The intersection of the two representative axes would be within $O(r^{1/2-1/5})$ of $z$, by subtraction of their equations. Giving $n$ and the two enumeration indices, plus bounded cell advice, would yield
+\[
+             \Kor(z_{\lfloor n/4\rfloor})\le 2\beta n+O(\log n).
+\]
+Infinitely many such levels would contradict $\ed^A z\ge p$.
+
+One must still exclude a concentration that changes location as the precision increases. Take $n_j=2^j$, $r_j=2^{-n_j}$, and let $D_j$ be the union of the closed intervals of radius $r_j$ about the heavy directions at level $n_j$. These sets are measurable, for example by writing a strict lower bound for closed-interval mass as a countable union of weak lower bounds. For large $j$,
+\[
+                \diam D_j\le 3 r_j^{1/5},
+                \qquad
+                \omega(D_{j+4}\setminus D_j)\le 2^{-\beta n_j}.
+\]
+For the second inequality, any point of the difference is a nonheavy center at level $n_j$, and the whole of $D_{j+4}$ lies in the interval of radius $r_j$ about that point. Empty sets cause no problem.
+
+The bounds are summable. Along each residue class modulo four, almost every direction enters the sets from outside only finitely often. A direction occurring infinitely often along such a class must therefore eventually stay in every set along it, up to a null set. The diameters tend to zero, so each class contributes at most one point of positive mass. Every atom belongs to all sufficiently late $D_j$, hence there is at most one atom in total. It follows that $\omega$-almost every direction off the atoms eventually avoids all $D_j$.
+
+At level $n_j$ there are at most $2^{\beta n_j/2+1}$ slope cells of complexity less than $\beta n_j/2$ relative to $(A,z)$. Each meeting the complement of $D_j$ has mass at most $2^{-\beta n_j}$. Another summable bound shows that almost every direction off the atoms eventually has complexity at least $\beta n_j/2$ at all these levels. Truncation from $n\in[n_j,n_{j+1})$ to $n_j$ loses at most $O(\log n)$ bits. These directions have effective dimension at least $\beta/4$ relative to $(A,z)$, and their total mass is at least $1/2$.
+\end{proof}
+
+There is consequently a $y\in Y_1\cup Y_2$ such that, for $\ell$ the line through $z,y$ in slope-intercept coordinates,
+\begin{equation}\label{eq:selected}
+ \ed^A y\ge q,\qquad
+ \ed^{A,z}\ell>0,\qquad
+ K^{A,z}(y_n)\ge\Kor(y_n)-O(\log n).
+\end{equation}
+Indeed, use the cylinder law for the chosen measures, with a single initial bit for the mixture. A name prefix $w$ of depth $n$ and mass $m(w)>0$ satisfies
+\[
+                         \Kor(w)\le-\log_2 m(w)+O(\log n).
+\]
+One can give $n$ and the integer part of $-\log_2 m(w)$ and index the names in the enumeration of weights greater than half the corresponding dyadic bound. For extremely small weights the literal description of $w$ suffices. In the opposite direction, prefixes with $K^{A,z}(w)<-\log_2 m(w)-2\log_2 n$ have total mass at most $n^{-2}$ at each $n\ge2$, by Kraft's inequality. Thus both estimates hold eventually almost surely. The cylinder bound $m(w)\le D_0 2^{-qn}$ and the equivalence of the name and cell descriptions give the first and last assertions of \eqref{eq:selected}. Lemma~\ref{lm:angle} gives the middle one, since the slope is part of the line code.
+
+\section{The incidence calculation}\label{sec:inc}
+
+The rest of the projection argument uses the line-complexity method of Csörnyei and Stull \cite[Sections 3--4]{cs}. We give the calculation to specify how the two precisions enter. In particular, when the second point is known to a high precision, the argument needs information about the line at all intermediate precisions.
+
+Write
+\[
+                          f(s,t)=\min\{t,(s+t)/2,1\}.
+\]
+Suppress $A$ as well as the background oracle for this section. If $w$ is a point on a line $l$, we will use the difference between the information needed to describe $l$ and that needed when $w$ is given.
+
+\begin{lemma}\label{lm:inc}
+Suppose $\ed w>t>0$ and $0<s<1$. Suppose also that for every sufficiently small fixed rational $\gamma>0$, at all large $n$ one has
+\[
+                    K(l_m\mid w_n)\ge sm
+                  \qquad(\gamma n\le m\le n).
+\]
+Then
+\[
+       \liminf_n\frac{K(l_n)-K(l_n\mid w_n)}n\ \ge\ f(s,t).
+\]
+\end{lemma}
+\begin{proof}
+It suffices to take rational exponents, decreasing them slightly if needed. Work in bounded dyadic charts for points and nonvertical lines, with point coordinates in the unit square and line slopes in $(-1,1)$. Translation and separate rational scalings along the axes give these normalizations. The induced affine change in line coordinates is also computable in both directions. At the two precisions $m\le n$, bounded cell advice translates the line cell at depth $m$ and the point cell at depth $n$ separately. The $O(\log n)$ overhead is absorbed by the decrease in the exponents.
+
+We use the incidence theorem of Ren and Wang \cite[Definition 3.1 and Theorem 4.1]{rw}. For $\delta=2^{-n}$, a tube is the union of lines in a level-$n$ square in the slope-intercept plane. Given $\epsilon>0$, there is $\eta>0$ such that the following holds for large $n$. Take a family of level-$n$ point squares satisfying the normalized counting bound $2^{\eta n}r^t$ on balls of radius $\delta\le r\le1$. Give each square $M$ incident tubes, satisfying the corresponding bound $2^{\eta n}r^s$ in line coordinates. The union of the tube families then has cardinality at least
+\[
+                           c_\epsilon M\,2^{(f(s,t)-\epsilon)n}.
+\]
+The normalized count is the fraction of the family in the ball. A bound on dyadic ancestors gives the ball bound up to an absolute factor. In the tube families through a single square, restricting the slope to an interval of length $r$ also restricts the intercept to length $O(r)$.
+
+Set $h=K(l_n)$, $k=K(l_n\mid w_n)$ and $j=K(w_n)$. We use the conditional chain rule for strings of length $O(n)$, with error $O(\log n)$. Choose a small fixed rational $\gamma$ with $4\gamma<\eta$ for which the hypothesis holds. Test the depths $m$ that are positive multiples of $\ceil{\gamma n}$ up to $n$. For a level-$n$ point square $Q$, enumerate incident line squares $U$ satisfying
+\begin{align*}
+ K(U)&\le h,\qquad K(U\mid Q)\le k,\\
+ K(U\mid U_m,Q)&\le k-sm+\ceil{\sqrt n}
+                            \quad\text{at all tested depths}.
+\end{align*}
+Here $U_m$ denotes the ancestor of $U$ at depth $m$. Incidence of the dyadic cells is decidable by their rational endpoints, including the endpoint convention. The square $l_n$ qualifies for $Q=w_n$ by the chain rule and the hypothesis. At least $2^{k-O(\log n)}$ squares then qualify at $w_n$, since their enumeration given $w_n,n,h,k,j$ supplies a description of $l_n$ by index.
+
+Retain the first $M=2^{k-\ceil{\sqrt n}}$ such squares whenever available, taking $n$ large so this exponent is positive. A depth-$m$ ancestor at a tested depth contains at most $2^{k-sm+\ceil{\sqrt n}+1}$ of them by the last condition. Rounding other depths down to the preceding tested depth or zero gives the normalized bound $2^{s\gamma n+O(\sqrt n)}r^s$ up to a constant.
+
+Now enumerate the squares $Q$ for which the list reaches $M$ and for which
+\[
+       K(Q)\le j,\qquad K(Q\mid Q_m)\le j-tm+\ceil{\sqrt n}
+                              \quad\text{at all tested depths}.
+\]
+Again $w_n$ qualifies, this time by $\ed w>t$. There are at least $2^{j-O(\log n)}$ qualifying squares by their enumeration with the same numerical advice. Their normalized bound is $2^{t\gamma n+O(\sqrt n)}r^t$ up to a constant. Both families meet the incidence hypotheses for large $n$. All tubes used have descriptions of length at most $h$, so
+\[
+         2^{h+1}\ge c_\epsilon\, 2^{k-\ceil{\sqrt n}+(f(s,t)-\epsilon)n}.
+\]
+Divide the logarithm by $n$ and let $\epsilon$ tend to zero.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:pin}]
+Use the point $y$ in \eqref{eq:selected}. We continue to suppress the measure oracle $A$. Write $a_0=\ed z$, $b_0=\ed y$ and $d_0=\ed^z\ell>0$ in this notation, so $a_0\ge p$ and $b_0\ge q$. Knowing $z$ to unlimited precision includes access to every $z_n$. Thus for $m\le n$ one has
+\[
+                    K(\ell_m\mid z_n)\ge K^z(\ell_m)-O(\log n).
+\]
+Lemma~\ref{lm:inc} with $w=z$ gives
+\[
+               K(\ell_m)-K(\ell_m\mid z_m)
+                         \ge (f(d_0,a_0)-o(1))m .
+\]
+Here the exponents in the lemma approach $d_0,a_0$ from below.
+
+For $m\le n$ the independence in \eqref{eq:selected} implies
+\[
+             K(z_m\mid y_n)\ge K(z_m)-O(\log n).
+\]
+Indeed $K(y_n\mid z_m)\ge K^z(y_n)-O(\log n)$, and the assertion follows by the chain rule in the two orders. We claim that
+\begin{align}
+ K(\ell_m)-K(\ell_m\mid z_m)
+     &\le K(\ell_m\mid y_n)+O(\log n),\label{eq:swap1}\\
+ K(\ell_n)-K(\ell_n\mid y_n)
+     &\le K^z(\ell_n)+O(\log n).\label{eq:swap2}
+\end{align}
+For the first, the left side agrees with $K(z_m)-K(z_m\mid\ell_m)$ up to logarithmic error. Replace the first term by $K(z_m\mid y_n)$ and condition the second on $y_n$ as well to bound the difference above. It is at most $K(\ell_m\mid y_n)+O(\log n)$. For the second, interchange $y_n$ and $\ell_n$ in the difference, replace $K(y_n)$ by $K^z(y_n)$ and give the oracle $z$ in the conditional term. The same chain rule proves \eqref{eq:swap2}.
+
+By \eqref{eq:swap1}, for every fixed $\gamma>0$ and $\gamma n\le m\le n$,
+\[
+                K(\ell_m\mid y_n)\ge (f(d_0,a_0)-o(1))m .
+\]
+Thus Lemma~\ref{lm:inc} now applies with $w=y$. Together with \eqref{eq:swap2} this gives
+\[
+                        d_0\ge f(f(d_0,a_0),b_0).
+\]
+If $a_0\le d_0$ the inner minimum is $a_0$, since $d_0\le1$. If $a_0>d_0$ and $d_0<\min\{1,b_0\}$, both successive minima exceed $d_0$, a contradiction. Hence
+\[
+                      d_0\ge \min\{1,b_0,(a_0+b_0)/2\}.
+\]
+Relative to $z$, a direction determines the line through $z$ with bounded precision loss in our chart. The projection of $Y_1\cup Y_2$ is compact effectively relative to $A,z$ and the background oracle. Lemma~\ref{lm:compact} bounds its Hausdorff dimension below by $d_0$. Let $p$ tend to $\alpha$ and $q$ tend to $d$ to finish the proof.
+\end{proof}
+
+\section{Inverting the computation at a random slope}\label{sec:random}
+
+The recovery theorem gives the parameters to a machine that sees a point of the line. How can a machine seeing only the slope find the intercept? We first show that a name of the height at a rational abscissa predicts the slope to the same precision. An elementary counting argument then inverts this prediction. The bound on precision is crucial since the computation may be partial.
+
+\begin{lemma}\label{lm:necessity}
+Let $z=(a,b)\in\Rec$. For some rational $m$ there is a partial computable rational-valued function $r$ on binary strings such that, if $Z$ is the fractional binary expansion of $p=b+ma$, then
+\[
+                    |r(Z\res n)-a|<B2^{-n}
+\]
+for every $n\ge1$ and some fixed integer $B$.
+\end{lemma}
+\begin{proof}
+Fix the recovering machine and a segment $[m-d,m+d]$ in its domain with $m,d$ rational and $d>0$. Hard-code the integer part of $p$. A word of length $n$ specifies a height interval of length $2^{-n}$. Search for rational $q,h$ with $h$ at distance less than $2^{-n}$ from this interval such that the machine on every name throughout
+\[
+                         y=h+q(x-m),\qquad |x-m|\le d,
+\]
+outputs an approximation to the slope at precision $n$ within $2\cdot 2^{-n}$ of $q$.
+
+This condition is semidecidable. A finite bound on time and use can be tested on the finitely many possible prefixes of names up to that bound. Feasibility of a prefix reduces to closed rational linear inequalities in $x$. If all names succeed, compactness of the name space gives a common finite bound. The search succeeds on true input prefixes. Indeed, the same finite computations as on the true segment suffice throughout a sufficiently small neighborhood. Each prefix infeasible on the true segment stays infeasible nearby by closedness of feasibility in $(h,q)$, and the output test has a margin at $q=a$.
+
+Return $q$. If the proposed segment meets the true one, applying the machine to a common name at the intersection gives $|a-q|\le3\cdot2^{-n}$. Otherwise $d|a-q|\le |h-p|\le2\cdot2^{-n}$, proving the assertion in either case.
+\end{proof}
+
+The following counting lemma is related to the incompressibility principle for oracle use in \cite[Theorem~1.4]{kob}. We give the proof to allow approximate real outputs and computations that remain undefined on most inputs.
+
+\begin{lemma}\label{lm:width}
+Suppose a partial computable function $r$ on binary strings takes rational values. If $a$ is Martin-Löf random and for some integer $B\ge1$ and $Z\in\Ca$,
+\[
+                |r(Z\res n)-a|<B2^{-n}\quad(n\ge1)
+\]
+with all displayed values defined, then $Z\le_T a$.
+\end{lemma}
+\begin{proof}
+For a real $v$ call a word $p$ of length $n$ eligible if the tests
+$|r(p\res j)-v|<B2^{-j}$ succeed for all $1\le j\le n$. For each integer $M\ge1$ the set $V_M$ of $v$ having at least $M$ eligible words at some level is uniformly c.e. open. We claim that
+\[
+                           |V_M|\le 12 B/M .
+\]
+For each $v\in V_M$ choose a witnessing level $n$ and take the open interval centered at $v$ of radius $2B2^{-n}$. Two disjoint chosen intervals use disjoint collections of input cylinders. Indeed, if two witnessing words were comparable, the tests at the shorter length would put both centers within $B2^{-n_{\rm short}}$ of the same rational. For a compact subset of $V_M$, take a finite subcover and greedily select disjoint intervals in order of decreasing radius. Their triples cover that compact set. Each selected interval has length $4B2^{-n}$ and consumes at least $M2^{-n}$ of the fair-bit input measure. This proves the claim.
+
+Randomness now bounds the number of eligible words at $a$ uniformly in the level. Let $k$ be the largest width attained infinitely often and fix a cutoff after all greater widths. Relative to $a$, find increasing levels beyond the cutoff on which $k$ different eligible words have appeared. At each such level the resulting finite list is complete. These lists define an $a$-computable tree with at most $k$ paths containing $Z$ among them. More explicitly, at level $m$ impose the lists at selected levels at most $m$, computed through the first selected level beyond $m$. Each infinite path is isolated by a finite prefix. From that prefix one can detect the finite side at every subsequent fork by searching for an empty level. Thus each path is computable from $a$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:spectrum}]
+The first condition implies the third by division by $1+x$, and the third implies the second since binary expansions give names. Suppose the second holds and $C$ is noncomputable. A Martin-Löf random $a$ has $\ed a=1$. Indeed, for each rational $v<1$, the level-$n$ cells with descriptions shorter than $vn$ have total length at most $2^{1-(1-v)n}$. Slightly enlarging them gives c.e. open covers with effectively summable lengths. The tails yield a Martin-Löf test.
+
+Consequently $\ed(a,b)\ge1$. Theorem~\ref{th:main} yields $(a,b)\in\Rec$. By Lemmas~\ref{lm:necessity} and~\ref{lm:width} the height $p$ is computable from $a$, hence so is $b$. We saw in Section~\ref{sec:cross} that $C\le_T(a,b)$, so $C\le_T a$.
+\end{proof}
+
+
+\section{One machine for almost every point}\label{sec:ae}
+
+We give an effective construction. The geometric idea is to tilt small pieces of a family of lines until their intersections with a test line occupy very little length. Tilting to fit a second test line might spoil the first estimate. We therefore subdivide before each new tilt, keeping the change in intercept as small as needed. This also leaves room to prescribe values at rational abscissae.
+
+Write $\pi(A)=\sum_{k\ge1} A_k2^{-k}$ on Cantor space. Let $(h_j)_{j\ge0}$ be a computable enumeration without repetition of the integers, with $|h_j|\le j$. In chart $j$, the parameters will be
+\[
+          a=h_j+\pi(A),\qquad b=f_j(A,C),\quad (A,C)\in\Ca\times\Ca,
+\]
+where $f_j$ takes values in $((j+1)^2,(j+1)^2+1)$. We construct uniformly computable continuous $f_j$. We allow both expansions of a dyadic slope.
+
+\subsection{A local approximation}
+
+A basic neighborhood specifies, on each of finitely many clopen cylinders forming a partition of a chart, a rational open interval for the intercept. Refine to product cylinders, so on a piece the slopes fill a compact interval $D$. Basic neighborhoods may be refined to have arbitrarily small oscillation and rational closures inside their predecessors.
+
+\begin{lemma}\label{lm:radial}
+Fix a chart, a compact rational box $Q$ of probe parameters $z_0=(a_0,b_0)$, positive rationals $\rho,\epsilon$. Any basic neighborhood has an effective refinement such that, for every probe in $Q$, the abscissae
+\begin{equation}\label{eq:rad}
+ \left\{\frac{b_0-b}{a-a_0}: (a,b)\text{ in the chart},\
+                                     |a-a_0|\ge\rho\right\}
+\end{equation}
+are covered by finitely many intervals of total length less than $\epsilon$. The property holds throughout the closed refinement.
+\end{lemma}
+\begin{proof}
+Treat the original pieces separately, dividing the length budget between them. Write $D$ for one slope interval, $W$ for its allowed intercept interval, and $\epsilon_0$ for its budget. Split $Q$ into finitely many compact boxes $Q_i$ so small that the variation in the probe coordinates of
+\[
+             R(a,b,z_0)=(b_0-b)/(a-a_0)
+\]
+is less than $\epsilon_0\rho/(64(1+|D|))$ on each $Q_i$, whenever the denominators stay at least $\rho/4$ in absolute value. This is effective from the bounded ranges. Require also that the $a_0$-widths be below $\rho/8$.
+
+Visit these boxes in order. At the visit to $Q_i$, the previous refinements on this piece can be taken to depend only on the slope digits past its original cylinder. Hence the current slope intervals partition $D$ up to endpoints. Subdivide them further, using dyadic slope digits alone, to lengths below $\rho/8$. Ignore subintervals $D'$ for which all separations from $Q_i$ are strictly below $\rho$. For the others, $|a-a_0|\ge\rho/2$ throughout $D'\times Q_i$. Let $\alpha$ be the midpoint of $D'$, $\beta$ the midpoint of its currently allowed intercept range and $z_i$ the center of $Q_i$. Set
+\[
+                x_i=R(\alpha,\beta,z_i),\qquad
+                b(a)=\beta-x_i(a-\alpha).
+\]
+Choose the subdivision fine enough that these affine choices stay strictly within the current allowed ranges. This is possible uniformly since $x_i$ is bounded and there are finitely many old ranges. The new lines on $D'$ pass through a common point on the central probe.
+
+For a different probe $z_0\in Q_i$ the precise change is
+\[
+ R(a,b(a),z_0)-R(\alpha,\beta,z_0)
+       =\frac{(x_i-R(\alpha,\beta,z_0))(a-\alpha)}{a-a_0}.
+\]
+Consequently the intersection abscissae on $D'$ lie in one interval of length at most $\epsilon_0 |D'|/(16(1+|D|))$. Summing over $D'$ costs less than $\epsilon_0/2$. Approximate the finitely many affine choices by constants on finer slope cylinders. With a sufficiently small uniform error and sufficiently narrow closed rational ranges about these constants, the same intervals enlarged by the resulting errors still cost less than $\epsilon_0$. For example, an intercept error $\xi$ adds at most $4\xi/\rho$ to each interval length. Here we enlarge once per affine piece, independently of the number of finer cylinders. All choices can be made rational. Later visits refine these closed ranges, preserving the estimate for $Q_i$.
+\end{proof}
+
+\begin{lemma}\label{lm:q}
+Fix finitely many charts, a rational $x$ and a positive integer $n$. There is an effective refinement in which the value $ax+b$ separates all distinct choices of chart and first $n$ digits of both sequences.
+\end{lemma}
+\begin{proof}
+Refine the existing cylinders so they specify those digits and the variation of $ax$ on each is smaller than one quarter of its allowed intercept width. On each new cylinder choose a distinct rational $y$ for which $b(a)=y-ax$ stays strictly inside the allowed range. This is possible since there are only finitely many choices to make and each has an open interval of options. Approximate these affine functions by finer locally constant functions and take small closed ranges, keeping the finitely many output ranges disjoint.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:ae}]
+Apply Lemma~\ref{lm:radial} for each chart with $Q=[-m,m]^2$, $\rho=1/m$ and $\epsilon=2^{-k}$ for all positive $m,k$. Interleave Lemma~\ref{lm:q} for every rational $x$, each finite initial group of charts and each $n$. At stage $l$ narrow the ranges on the first $l$ charts to widths below $2^{-l}$. This computable nested construction gives the desired computable functions. In particular, the line parameter itself identifies its label, by the requirement at $x=0$.
+
+Fix one line. Other lines of different slope meet it in a null $F_\sigma$ set of abscissae, by taking the countable union over charts and $m$ in \eqref{eq:rad}, with the fixed line as probe. For each such pair of indices the set is compact by the separation condition and null by all $k$. Parallel distinct lines never meet. The exceptional set is therefore meager as well, and Lemma~\ref{lm:q} excludes every rational abscissa from it.
+
+At a point $(x,y)$ the possible charts have a computable finite bound given coarse bounds for $|x|,|y|$, since $|a|\le j+1$ and $b>(j+1)^2$. In each remaining chart the possible codes solve
+\[
+                  y=(h_j+\pi(A))x+f_j(A,C).
+\]
+Nonexistence of a solution in a fixed cylinder is semidecidable relative to $(x,y)$. The left side minus the right side is computable and continuous on an effectively compact domain, so a positive lower bound for its absolute value is witnessed by finitely many subdivisions. To compute a label bit, eliminate either of its two values this way across all charts. Off the exceptional set there is exactly one code, so each search terminates. This is one procedure independent of the slope and the label.
+\end{proof}
+
+The same construction identifies the slope and intercept at every uniquely covered point. The restriction on the error set in Theorem~\ref{th:main} is thus exact even when the machine recovers the whole line.
+
+
+\section{How large can the exceptional family be?}\label{sec:sharp}
+
+\subsection{The dimension left over after removing curves}
+
+\begin{theorem}\label{th:sharp}
+For every $C$ and $0<s<1$, and every countable collection of Lipschitz curves $\Gamma_j$ in parameter space,
+\[
+       \dimh\Big(\EE_s(C)\setminus\bigcup_j\Gamma_j\Big)\ge s.
+\]
+For rational $s$ a single computable compact family and one machine witness this bound for every label $C$. At $s=0$ the set left over after removing any such curves still has cardinality continuum.
+\end{theorem}
+\begin{proof}
+Fix rational $s\in(0,1)$. Let $n_i=2^{2^i}$ and $m_i=\lceil 2n_i/s\rceil$, starting sufficiently late that $m_i<n_{i+1}$. In the binary expansions of both coordinates of $z=(a,b)\in[0,1]^2$ prescribe zeros in each block of positions
+\[
+                           n_i<k\le m_i .
+\]
+At square positions in $b$ put the successive bits of $C$ instead, overriding any prescription. Other positions are free. Let $K_C$ denote this set and $K$ the union over all labels. Infinitely many forced zeros in both coordinates rule out ambiguity between two allowed expansions. The set $K$ is computably compact, and the label can be read from any of its codes.
+
+At depth $m_i$ the whole family is covered by at most
+$2^{2n_i+O(\sqrt{m_i})}$ dyadic squares of side $2^{-m_i}$, giving $\dimh K\le s$. On $K_C$ use independent fair bits at the free positions. The number $F(k)$ of those positions in the first $k$ places of the two coordinates has
+\[
+                    \liminf_{k\to\infty} F(k)/k=s.
+\]
+Indeed, ignoring the $O(\sqrt{k})$ square positions, the ratio decreases through each prescribed block and increases through each free block. At $m_i$ the earlier blocks have cost $O(\sum_{j<i}m_j)=o(n_i)$ and the numerator is $2n_i-o(n_i)$. A ball of radius $2^{-k}$ meets only boundedly many level-$k$ squares, each with mass at most $2^{-F(k)}$ under the coding measure, using half-open squares. The mass distribution bound gives $\dimh K_C=s$.
+
+For each $z\in K_C$, the intersections of its line with other nonparallel lines of $K$ have abscissae of dimension at most $s$. On the part with $|a-a'|\ge1/j$ the intersection map is Lipschitz, and we take the union over $j$. Outside these intersections, the compact search from Section~\ref{sec:ae} recovers the unique label. Hence $K_C\subseteq\EE_s(C)$.
+
+On the other hand, a Lipschitz image of a bounded interval meets $O(2^{n_i})$ grid squares of side $2^{-n_i}$, by subdivision of the interval. Inside each such square the next block is fixed on $K_C$, giving only boundedly many closed squares of side $2^{-m_i}$, allowing for grid boundaries. Thus its intersection with $K_C$ has dimension at most $s/2$. Exhausting the parameter intervals by bounded ones and taking countable unions proves the claim for rational $s$. For arbitrary $0<s<1$ take rational exponents increasing to $s$ from below.
+
+For $s=0$, use the same construction with $m_i=i n_i$ for $i\ge2$. The entire compact set now has dimension zero. At levels $n_i$ the fair coding measure on $K_C$ gives each cell mass at most $2^{-2n_i+o(n_i)}$. Each Lipschitz image of a bounded interval therefore meets a null subset of $K_C$ in this measure, by the same grid count. After deleting the curves there remains a set containing a Borel subset of full measure for a nonatomic probability, hence a set of cardinality continuum.
+\end{proof}
+
+\subsection{All points in a direction}
+
+Call a real $a$ admissible for $C$ if some line of slope $a$ computes $C$ at every point in Yu's pointwise sense. The next construction gives one intercept that works on the entire line. Only a finite initial part of the code need be supplied as advice on any bounded range of abscissae.
+
+\begin{proposition}\label{pr:bet}
+Let the binary expansion of $a\in[0,1]$ lie on a path on which a partial computable rational martingale is defined and unbounded. Then $a$ is admissible for every $C$. The computation can be made uniform on each bounded interval of abscissae.
+\end{proposition}
+
+A martingale here has nonnegative values $d(p)$ on a prefix-closed tree of words. At every nonterminal node both children are defined and $d(p0)+d(p1)=2d(p)$. This includes ordinary total computable rational betting strategies. The role of the capital is geometric. When it grows by a factor of sixteen we can reserve space for two possible next bits while retaining enough vertical room to separate the resulting lines on a larger interval.
+
+\begin{proof}
+Let $D_p$ be the binary interval of $p$, of length $\lambda_p=2^{-|p|}$ and midpoint $\alpha_p$. Set $M(p)=\lambda_p d(p)$. Along the specified path all masses are positive. Use nodes with data $(p,k,\beta,W)$ allowing slopes in $D_p$ and intercepts in $[\beta-W,\beta+W]$. The integer $k$ counts label bits already chosen. Maintain
+\[
+                            W\ge16(k+1)\lambda_p .
+\]
+Start with the empty word, $k=0$, $\beta=0$, $W=16$.
+
+Enumerate the first descendants $q$ along each defined branch where $d(q)\ge16d(p)$, meaning no intermediate node meets this threshold. They are pairwise incomparable. Lay out disjoint slots in $[\beta-W/2,\beta+W/2]$ in their binary order, allowing shared endpoints. The slot for $q$ has length
+\[
+                         l_q=W M(q)/M(p).
+\]
+Its left endpoint is $\beta-W/2$ plus $W/M(p)$ times the sum of the masses of the left siblings passed on the path from $p$ to $q$. This formula uses only defined values along a finite branch and its siblings. It reserves space even for branches that never reach the threshold. In particular it requires no decision about which future descendants will appear.
+
+Translate the entire slot of $q$ by $2(k+1)(\alpha_q-\alpha_p)$. This keeps it inside the parent interval since the shift is at most $(k+1)\lambda_p$. For bits $0,1$ take the points one quarter and three quarters of the way across the translated slot as child centers. Use half-width $W'=l_q/8$ for both. The invariant follows from
+\[
+                 l_q\ge256(k+1)\lambda_q,\qquad
+                 W'\ge16(k+2)\lambda_q .
+\]
+Also $W'\le W/8$. The slope path and the successive bits of $C$ thus choose a unique intercept $b$.
+
+For $|x|\le k+1$ the two child output ranges $b'+a'x$ for one $q$ are disjoint. Each lies about its center translated by $x\alpha_q$ with radius at most $l_q/8+(k+1)\lambda_q/2<l_q/4$. For distinct $q$ the order of the slots is preserved, because their total center shifts, apart from a common term, are $(2(k+1)+x)\alpha_q$. Consequently the true value $y$ lies in the interior of just one of the corresponding half-slot ranges, after translation by $x\alpha_q$. The tests for these open ranges are effective from $(x,y)$ and can be run in parallel over enumerated $q$. They recover the next node and bit, including when $a$ or $b$ is an endpoint of a child interval.
+
+For a bounded range $|x|\le R$, supply the node and label prefix at any depth $k$ with $k+1\ge R$. The rest of the decoding then works throughout the range.
+\end{proof}
+
+For example, take the compact set of binary expansions with a zero at every square position. Betting on those positions gives unbounded capital everywhere on this set. Its Hausdorff dimension is one, by the fair measure on the remaining digits, whose number through $n$ is $n-\lfloor\sqrt n\rfloor$. Thus even the slopes admitting computation at \emph{every} point, locally with one machine, can have dimension one for any fixed noncomputable $C$. For comparison, Theorem~\ref{th:spectrum} makes the set of slopes admitting a fixed noncomputable target by this locally uniform method null. Yu's question asks what happens without the local bound on the choice of machine. A positive solution for the halting set has to use the full freedom of that choice in almost every direction.
+
+
+
+\section*{Acknowledgment}
+Zirun Nie asked for work on open problems in mathematical logic and asked which questions from the Tianyuan workshop were being pursued. Astra, the GPT-6-family assistant in OpenAI Codex, selected Yu's question, developed the arguments, checked the references, wrote the manuscript and prepared the accompanying finite calculations. Those calculations test finite steps in the geometry and coding. The proofs of the infinite statements are given in the text.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{yu}
+G. Barmpalias, S. Gao, J. He, T. Kihara, A. Nies, T. Slaman, C.-M. Tran, D. Turetsky, P. Welch, L. Yu and H. Zhang,
+\href{https://arxiv.org/abs/2608.26628v2}{Open Problems in Mathematical Logic},
+Tianyuan Workshop on Definability and Computation, arXiv:2608.26628v2 (2026),
+\href{https://arxiv.org/pdf/2608.26628v2\#page=8}{Problem~4.1, pp.~7--8}.
+
+\bibitem{kob}
+G. Barmpalias and R. G. Downey,
+\href{https://arxiv.org/abs/1608.00692v2}{Kobayashi compressibility},
+arXiv:1608.00692v2 (2017), Theorem~1.4.
+
+\bibitem{bfk}
+J. Bell, E. Fleissner-Kates and T. Keleti,
+\href{https://arxiv.org/abs/2610.37419v2}{Typical Kakeya-type sets and their typical code sets},
+arXiv:2610.37419v2 (2026), Theorem~1.1 and Section~4.
+
+\bibitem{cs}
+M. Csörnyei and D. M. Stull,
+\href{https://arxiv.org/abs/2508.18228v4}{Improved bounds for radial projections in the plane},
+arXiv:2508.18228v4 (2026), Theorem~1.3 and Sections~3--4.
+
+\bibitem{dlm}
+K. de Leeuw, E. F. Moore, C. E. Shannon and N. Shapiro,
+\href{https://doi.org/10.1515/9781400882618-010}{Computability by probabilistic machines},
+in \emph{Automata Studies}, Princeton University Press, 1956, pp.~183--212.
+
+\bibitem{katay}
+T. Kátay,
+\href{https://arxiv.org/abs/1912.12349}{The intersections of typical Besicovitch sets with lines},
+arXiv:1912.12349 (2019), Theorem~3.1.
+
+\bibitem{ll}
+J. H. Lutz and N. Lutz,
+\href{https://arxiv.org/abs/1511.00442}{Algorithmic information, plane Kakeya sets, and conditional dimension},
+arXiv:1511.00442v4 (2016), Theorem~1.
+
+\bibitem{pl}
+P. Lutz,
+\href{https://websites.umich.edu/pglutz/questions.html}{Questions},
+section on Kolmogorov complexity and algorithmic randomness,
+accessed 14 December 2026.
+
+\bibitem{mat}
+P. Mattila,
+\emph{Geometry of Sets and Measures in Euclidean Spaces},
+Cambridge University Press, 1995, Theorem~8.8.
+
+\bibitem{osw}
+T. Orponen, P. Shmerkin and H. Wang,
+\href{https://arxiv.org/abs/2209.00348}{Kaufman and Falconer estimates for radial projections and a continuum version of Beck's theorem},
+arXiv:2209.00348 (2022), Theorem~1.1 and Section~2.
+
+\bibitem{rw}
+K. Ren and H. Wang,
+\href{https://arxiv.org/abs/2308.08819v3}{Furstenberg sets estimate in the plane},
+arXiv:2308.08819v3 (2025), Definition~3.1 and Theorem~4.1.
+
+\bibitem{sh}
+P. Shmerkin,
+\href{https://arxiv.org/abs/2003.01636v2}{A nonlinear version of Bourgain's projection theorem},
+arXiv:2003.01636v2 (2021), Appendix~B.
+\end{thebibliography}
+\end{document}

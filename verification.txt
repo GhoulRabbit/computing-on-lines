@@ -1,0 +1,9 @@
+Crossing identities and middle-half bounds: 34658
+Online fills compared with minimum cover cost: 2400
+Rounded axis reconstructions: 32805
+Nested exponent implications: 16384
+Segment prediction bounds: 1779
+Radial tilt comparisons: 1944
+Free-digit and fixed-block counts: 12 levels, 1024 terminal cells
+First-hit words: 32 at 4 depths, stopped mass 1528483803/2147483648
+Endpoint decodings for translated half-slots: 9216
