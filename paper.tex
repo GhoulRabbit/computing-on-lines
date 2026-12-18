@@ -1,15 +1,11 @@
 \documentclass[12pt,a4paper]{article}
-\usepackage[hmargin=25mm,vmargin=24mm]{geometry}
+\usepackage[hmargin=27mm,top=23mm,bottom=25mm]{geometry}
 \usepackage{amsmath,amssymb,amsthm,fontspec,unicode-math}
 \usepackage{microtype}
 \usepackage[hidelinks,unicode]{hyperref}
 \setmainfont{Times New Roman}
 \setmathfont{texgyretermes-math.otf}
-\setlength{\parskip}{6bp}
-\setlength{\parindent}{1.15em}
 \setlength{\emergencystretch}{2em}
-\raggedbottom
-\AtBeginDocument{\fontsize{12bp}{19bp}\selectfont}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -40,14 +36,19 @@
 \newcommand{\angl}{\operatorname{dir}}
 \newcommand{\Prj}{\operatorname{pr}}
 \newcommand{\UU}{\mathcal U}
+\setlength{\parskip}{6bp}
+\setlength{\parindent}{1.15em}
+\raggedbottom
+\widowpenalty=6500
+\clubpenalty=6500
+\AtBeginDocument{\fontsize{12bp}{19bp}\selectfont}
 \begin{document}
 \begin{center}
 {\fontsize{19bp}{23bp}\selectfont\bfseries Computing a set from points on a line\par}
-\vspace{5pt}{\large Zirun Nie\par}
-Qiuzhen College, Tsinghua University\par
-14 December 2026 \quad Version 1.0
+\vspace{6pt}{\large Zirun Nie\par}
+{\small Qiuzhen College, Tsinghua University\par}
+\vspace{3pt}Version 1.0, 14 December 2026
 \end{center}
-
 \noindent\textbf{Abstract.}
 At every Martin-Löf random slope $a$, the sets computable on a segment by a finite list of machines, with failure set of Hausdorff dimension less than one, are precisely the sets computable from $a$. If failure is allowed on a null set, a single machine can read an arbitrary set in every direction by a suitable choice of intercept. We prove a pointwise recovery theorem. If the failure dimension is smaller than the effective dimension of the pair of line parameters and smaller than one, a noncomputable output forces uniform recovery of the line on a subsegment. The geometric input is a radial projection bound at an individually specified center. We obtain the exponent of Csörnyei and Stull with the effective dimension of that center in place of the dimension of a family of centers. Liang Yu's question allowing a different machine at each point remains open.
 
